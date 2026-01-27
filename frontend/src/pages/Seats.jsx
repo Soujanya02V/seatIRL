@@ -18,6 +18,16 @@ const Seats = () => {
     .filter((seat) => selectedSeats.includes(seat.id))
     .reduce((sum, seat) => sum + seat.price, 0);
 
+
+    const selectedSeatPrices = seats
+  .filter((seat) => selectedSeats.includes(seat.id))
+  .map((seat) => seat.price);
+
+const priceBreakdown =
+  selectedSeatPrices.length > 0
+    ? selectedSeatPrices.join(" + ")
+    : "0";
+
   return (
     <div style={{ padding: "20px" }}>
       <h2>SeatIRL </h2>
@@ -28,7 +38,11 @@ const Seats = () => {
       onSelect={handleSelect} />
 
       <h3>Selected Seats: {selectedSeats.join(", ") || "None"}</h3>
-      <h3>Total: ₹{total}</h3>
+      <h3>
+  Price Breakdown: ₹{priceBreakdown}
+  {selectedSeatPrices.length > 0 && ` = ₹${total}`}
+</h3>
+
     </div>
   );
 };
