@@ -1,10 +1,13 @@
 import { useState } from "react";
 import seatsData from "../data/seats";
 import SeatGrid from "../components/SeatGrid";
+import { useNavigate } from "react-router-dom";
+
 
 const Seats = () => {
   const [seats, setSeats] = useState(seatsData);
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const navigate = useNavigate();
 
   const handleSelect = (seatId) => {
     if (selectedSeats.includes(seatId)) {
@@ -42,6 +45,24 @@ const priceBreakdown =
   Price Breakdown: ₹{priceBreakdown}
   {selectedSeatPrices.length > 0 && ` = ₹${total}`}
 </h3>
+     <button
+  disabled={selectedSeats.length === 0}
+  onClick={() =>
+    navigate("/payment", {
+      state: {
+        selectedSeats,
+        seats,
+      },
+    })
+  }
+  style={{
+    marginTop: "20px",
+    padding: "10px 20px",
+    cursor: selectedSeats.length === 0 ? "not-allowed" : "pointer",
+  }}
+>
+  Proceed to Payment
+</button>
 
     </div>
   );
