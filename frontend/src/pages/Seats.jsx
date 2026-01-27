@@ -20,9 +20,12 @@ const Seats = () => {
 
   return (
     <div style={{ padding: "20px" }}>
-      <h2>SeatIRL 🎟️</h2>
+      <h2>SeatIRL </h2>
 
-      <SeatGrid seats={seats} onSelect={handleSelect} />
+      <SeatGrid 
+      seats={seats} 
+      selectedSeats={selectedSeats}
+      onSelect={handleSelect} />
 
       <h3>Selected Seats: {selectedSeats.join(", ") || "None"}</h3>
       <h3>Total: ₹{total}</h3>

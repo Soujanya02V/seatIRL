@@ -1,5 +1,10 @@
-const Seat = ({ seat, onSelect }) => {
+const Seat = ({ seat, isSelected, onSelect }) => {
   const isBooked = seat.status === "booked";
+
+  let bgColor = "#2ecc71"; 
+
+  if (isBooked) bgColor = "#e74c3c"; 
+  else if (isSelected) bgColor = "#f1c40f"; 
 
   return (
     <button
@@ -9,11 +14,12 @@ const Seat = ({ seat, onSelect }) => {
         width: "40px",
         height: "40px",
         margin: "6px",
-        backgroundColor: isBooked ? "#e74c3c" : "#2ecc71",
+        backgroundColor: bgColor,
         border: "none",
         borderRadius: "6px",
         cursor: isBooked ? "not-allowed" : "pointer",
-        color: "#fff",
+        color: "#000",
+        fontWeight: "bold",
       }}
     >
       {seat.id}
