@@ -1,11 +1,12 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { SeatContext } from "../context/SeatContext";
-
+import { BookingContext } from "../context/BookingContext";
 const Payment = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const { seats, setSeats } = useContext(SeatContext);
+  const { setBookings } = useContext(BookingContext);
 
   if (!state) return <h2>No booking data found</h2>;
 
@@ -20,18 +21,29 @@ const Payment = () => {
     0
   );
 
-  const handlePayment = () => {
-    const updatedSeats = seats.map((seat) =>
-      selectedSeats.includes(seat.id)
-        ? { ...seat, status: "booked" }
-        : seat
-    );
+const handlePayment = () => {
+  const updatedSeats = seats.map((seat) =>
+    selectedSeats.includes(seat.id)
+      ? { ...seat, status: "booked" }
+      : seat
+  );
 
-    setSeats(updatedSeats); // 🔥 THIS BOOKS THE SEATS
+  setSeats(updatedSeats);
 
-    alert("Payment Successful 🎉");
-    navigate("/");
+  const newBooking = {
+    id: Date.now(),
+    seats: selectedSeatObjects,
+    total,
+    status: "CONFIRMED",
+    createdAt: new Date().toLocaleString(),
   };
+
+  setBookings((prev) => [...prev, newBooking]);
+
+  alert("Payment Successful 🎉");
+  navigate("/bookings");
+};
+
 
   return (
     <div style={{ padding: "20px" }}>
