@@ -2,23 +2,28 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import seatRoutes from "./routes/seatRoutes.js";
 
 dotenv.config();
 
 const app = express();
 
-// middlewares
+
 app.use(cors());
 app.use(express.json());
 
-// test route
+
 app.get("/", (req, res) => {
   res.send("SeatIRL backend running");
 });
 
+
+app.use("/api/seats", seatRoutes);
+
+
 const PORT = process.env.PORT || 5000;
 
-// mongodb connection
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
