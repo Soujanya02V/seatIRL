@@ -1,15 +1,14 @@
 const Seat = ({ seat, isSelected, onSelect }) => {
   const isBooked = seat.status === "booked";
 
-  let bgColor = "#2ecc71"; 
-
-  if (isBooked) bgColor = "#e74c3c"; 
-  else if (isSelected) bgColor = "#f1c40f"; 
+  let bgColor = "#2ecc71";
+  if (isBooked) bgColor = "#e74c3c";
+  else if (isSelected) bgColor = "#f1c40f";
 
   return (
     <button
       disabled={isBooked}
-      onClick={() => onSelect(seat.id)}
+      onClick={() => onSelect(seat.seatId)}
       style={{
         width: "40px",
         height: "40px",
@@ -22,7 +21,7 @@ const Seat = ({ seat, isSelected, onSelect }) => {
         fontWeight: "bold",
       }}
     >
-      {seat.id}
+      {seat.seatId}
     </button>
   );
 };

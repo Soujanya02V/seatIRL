@@ -15,9 +15,9 @@ const SeatGrid = ({ seats, selectedSeats, onSelect }) => {
           <div>
             {groupedSeats[row].map((seat) => (
               <Seat
-                key={seat.id}
+                key={seat.seatId}
                 seat={seat}
-                isSelected={selectedSeats.includes(seat.id)}
+                isSelected={selectedSeats.includes(seat.seatId)}
                 onSelect={onSelect}
               />
             ))}

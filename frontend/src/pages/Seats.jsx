@@ -4,25 +4,20 @@ import SeatGrid from "../components/SeatGrid";
 import { useNavigate } from "react-router-dom";
 
 const Seats = () => {
-  
   const { seats } = useContext(SeatContext);
-
-  
   const [selectedSeats, setSelectedSeats] = useState([]);
-
   const navigate = useNavigate();
 
   const handleSelect = (seatId) => {
-    if (selectedSeats.includes(seatId)) {
-      setSelectedSeats(selectedSeats.filter((id) => id !== seatId));
-    } else {
-      setSelectedSeats([...selectedSeats, seatId]);
-    }
+    setSelectedSeats((prev) =>
+      prev.includes(seatId)
+        ? prev.filter((id) => id !== seatId)
+        : [...prev, seatId]
+    );
   };
 
-  
   const selectedSeatPrices = seats
-    .filter((seat) => selectedSeats.includes(seat.id))
+    .filter((seat) => selectedSeats.includes(seat.seatId))
     .map((seat) => seat.price);
 
   const total = selectedSeatPrices.reduce((sum, price) => sum + price, 0);
@@ -53,9 +48,7 @@ const Seats = () => {
         disabled={selectedSeats.length === 0}
         onClick={() =>
           navigate("/payment", {
-            state: {
-              selectedSeats,
-            },
+            state: { selectedSeats },
           })
         }
         style={{
