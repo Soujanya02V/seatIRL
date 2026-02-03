@@ -4,17 +4,20 @@ import SeatGrid from "../components/SeatGrid";
 import { useNavigate } from "react-router-dom";
 
 const Seats = () => {
-  const { seats } = useContext(SeatContext);
+  const { seats, lockSeat} = useContext(SeatContext);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const navigate = useNavigate();
 
-  const handleSelect = (seatId) => {
-    setSelectedSeats((prev) =>
-      prev.includes(seatId)
-        ? prev.filter((id) => id !== seatId)
-        : [...prev, seatId]
-    );
-  };
+const handleSelect = async (seatId) => {
+  if (selectedSeats.includes(seatId)) return;
+
+  const lockedSeat = await lockSeat(seatId);
+
+  
+  if (lockedSeat) {
+    setSelectedSeats((prev) => [...prev, seatId]);
+  }
+};
 
   const selectedSeatPrices = seats
     .filter((seat) => selectedSeats.includes(seat.seatId))

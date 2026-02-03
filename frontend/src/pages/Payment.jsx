@@ -13,7 +13,7 @@ const Payment = () => {
   const { selectedSeats } = state;
 
   const selectedSeatObjects = seats.filter((seat) =>
-    selectedSeats.includes(seat.id)
+    selectedSeats.includes(seat.seatId)
   );
 
   const total = selectedSeatObjects.reduce(
@@ -23,7 +23,7 @@ const Payment = () => {
 
 const handlePayment = () => {
   const updatedSeats = seats.map((seat) =>
-    selectedSeats.includes(seat.id)
+    selectedSeats.includes(seat.seatId)
       ? { ...seat, status: "booked" }
       : seat
   );
@@ -51,7 +51,7 @@ const handlePayment = () => {
 
       <p>
         {selectedSeatObjects
-          .map((seat) => `${seat.id} (₹${seat.price})`)
+          .map((seat) => `${seat.seatId} (₹${seat.price})`)
           .join(" + ")}
       </p>
 

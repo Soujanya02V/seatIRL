@@ -13,4 +13,30 @@ router.get("/", async (req, res) => {
   }
 });
 
+
+// LOCK a seat
+router.patch("/lock", async (req, res) => {
+  try {
+    const { seatId } = req.body;
+
+    const seat = await Seat.findOne({ seatId });
+
+    if (!seat) {
+      return res.status(404).json({ message: "Seat not found" });
+    }
+
+    if (seat.status !== "available") {
+      return res.status(400).json({ message: "Seat not available" });
+    }
+
+    seat.status = "locked";
+    await seat.save();
+
+    res.json(seat);
+  } catch (err) {
+    console.error("❌ Lock seat error:", err);
+    res.status(500).json({ message: "Failed to lock seat" });
+  }
+});
+
 export default router;
