@@ -62,6 +62,17 @@ const handleSelect = async (seatId) => {
       >
         Proceed to Payment
       </button>
+      <button
+  onClick={() => navigate("/bookings")}
+  style={{
+    marginBottom: "20px",
+    padding: "8px 14px",
+    cursor: "pointer",
+  }}
+>
+  📘 My Bookings
+</button>
+
     </div>
   );
 };
