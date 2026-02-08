@@ -38,5 +38,15 @@ router.patch("/lock", async (req, res) => {
     res.status(500).json({ message: "Failed to lock seat" });
   }
 });
+// // RESET all seats to available
+// router.patch("/reset", async (req, res) => {
+//   try {
+//     await Seat.updateMany({}, { status: "available" });
+//     res.json({ message: "All seats reset to available" });
+//   } catch (err) {
+//     res.status(500).json({ message: "Seat reset failed" });
+//   }
+// });
+
 
 export default router;

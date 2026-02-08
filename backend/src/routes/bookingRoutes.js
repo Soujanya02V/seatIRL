@@ -93,5 +93,14 @@ router.patch("/:id/refund", async (req, res) => {
   }
 });
 
+// DELETE all bookings
+// router.delete("/reset", async (req, res) => {
+//   try {
+//     await Booking.deleteMany({});
+//     res.json({ message: "All bookings cleared" });
+//   } catch (err) {
+//     res.status(500).json({ message: "Booking reset failed" });
+//   }
+// });
 
 export default router;

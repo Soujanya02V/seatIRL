@@ -73,6 +73,29 @@ const handleSelect = async (seatId) => {
   📘 My Bookings
 </button>
 
+{/* <button
+  onClick={async () => {
+    await fetch(
+      `${import.meta.env.VITE_BACKEND_URI}/api/seats/reset`,
+      { method: "PATCH" }
+    );
+    await fetch(
+      `${import.meta.env.VITE_BACKEND_URI}/api/bookings/reset`,
+      { method: "DELETE" }
+    );
+    window.location.reload();
+  }}
+  style={{
+    marginLeft: "10px",
+    padding: "8px 14px",
+    backgroundColor: "#eee",
+    cursor: "pointer",
+  }}
+>
+  🔄 Reset All (Dev)
+</button> */}
+
+
     </div>
   );
 };
