@@ -3,7 +3,7 @@ import Seats from "./pages/Seats";
 import Payment from "./pages/Payment";
 import MyBookings from "./pages/MyBookings";
 import  SeatProvider  from "./context/SeatContext";
-import { BookingProvider } from "./context/BookingContext";
+import  BookingProvider  from "./context/BookingContext";
 
 function App() {
   return (

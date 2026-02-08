@@ -20,29 +20,31 @@ const Payment = () => {
     (sum, seat) => sum + seat.price,
     0
   );
+const handlePayment = async () => {
+  try {
+    const res = await fetch(
+      `${import.meta.env.VITE_BACKEND_URI}/api/bookings`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ selectedSeats }),
+      }
+    );
 
-const handlePayment = () => {
-  const updatedSeats = seats.map((seat) =>
-    selectedSeats.includes(seat.seatId)
-      ? { ...seat, status: "booked" }
-      : seat
-  );
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.message);
+      return;
+    }
 
-  setSeats(updatedSeats);
+    alert("Payment Successful 🎉");
 
-  const newBooking = {
-    id: Date.now(),
-    seats: selectedSeatObjects,
-    total,
-    status: "CONFIRMED",
-    createdAt: new Date().toLocaleString(),
-  };
-
-  setBookings((prev) => [...prev, newBooking]);
-
-  alert("Payment Successful 🎉");
-  navigate("/bookings");
+    navigate("/bookings");
+  } catch (err) {
+    console.error("Payment failed", err);
+  }
 };
+
 
 
   return (
