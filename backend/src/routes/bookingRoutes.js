@@ -61,5 +61,37 @@ router.get("/", async (req, res) => {
   }
 });
 
+// REFUND / CANCEL booking
+router.patch("/:id/refund", async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.status === "CANCELLED") {
+      return res.status(400).json({ message: "Booking already cancelled" });
+    }
+
+    const seatIds = booking.seats.map((s) => s.seatId);
+
+    // unlock seats
+    await Seat.updateMany(
+      { seatId: { $in: seatIds } },
+      { status: "available" }
+    );
+
+    // update booking status
+    booking.status = "CANCELLED";
+    await booking.save();
+
+    res.json({ message: "Refund successful" });
+  } catch (err) {
+    console.error("❌ Refund error:", err);
+    res.status(500).json({ message: "Refund failed" });
+  }
+});
+
 
 export default router;

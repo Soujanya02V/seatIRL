@@ -1,37 +1,10 @@
 import { useContext } from "react";
 import { BookingContext } from "../context/BookingContext";
-import { SeatContext } from "../context/SeatContext";
 import { useNavigate } from "react-router-dom";
 
 const MyBookings = () => {
-  const { bookings, setBookings } = useContext(BookingContext);
-  const { seats, setSeats } = useContext(SeatContext);
+  const { bookings } = useContext(BookingContext);
   const navigate = useNavigate();
-
-  const handleRefund = (bookingId) => {
-    // 1️⃣ Find the booking
-    const bookingToRefund = bookings.find(
-      (b) => b.id === bookingId
-    );
-
-    if (!bookingToRefund) return;
-
-    // 2️⃣ Unlock seats
-    const updatedSeats = seats.map((seat) =>
-      bookingToRefund.seats.some((s) => s.id === seat.id)
-        ? { ...seat, status: "available" }
-        : seat
-    );
-
-    setSeats(updatedSeats);
-
-    // 3️⃣ Update booking status
-    const updatedBookings = bookings.map((b) =>
-      b.id === bookingId ? { ...b, status: "REFUNDED" } : b
-    );
-
-    setBookings(updatedBookings);
-  };
 
   if (bookings.length === 0) {
     return (
@@ -55,7 +28,7 @@ const MyBookings = () => {
 
       {bookings.map((booking) => (
         <div
-          key={booking.id}
+          key={booking._id}
           style={{
             border: "1px solid #ccc",
             padding: "15px",
@@ -63,26 +36,32 @@ const MyBookings = () => {
             borderRadius: "8px",
           }}
         >
-          <p><strong>Booking ID:</strong> {booking.id}</p>
+          <p><strong>Booking ID:</strong> {booking._id}</p>
+
           <p>
             <strong>Seats:</strong>{" "}
-            {booking.seats.map((s) => s.id).join(", ")}
+            {booking.seats.map((s) => s.seatId).join(", ")}
           </p>
+
           <p><strong>Total:</strong> ₹{booking.total}</p>
           <p><strong>Status:</strong> {booking.status}</p>
-          <p><strong>Booked At:</strong> {booking.createdAt}</p>
+          <p>
+            <strong>Booked At:</strong>{" "}
+            {new Date(booking.createdAt).toLocaleString()}
+          </p>
 
           {booking.status === "CONFIRMED" && (
             <button
-              onClick={() => handleRefund(booking.id)}
+              onClick={async () => {
+                await fetch(
+                  `${import.meta.env.VITE_BACKEND_URI}/api/bookings/${booking._id}/refund`,
+                  { method: "PATCH" }
+                );
+                window.location.reload();
+              }}
               style={{
                 marginTop: "10px",
-                padding: "6px 14px",
-                backgroundColor: "#e74c3c",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
+                padding: "6px 12px",
               }}
             >
               Refund
