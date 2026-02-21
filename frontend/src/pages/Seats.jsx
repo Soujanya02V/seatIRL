@@ -1,13 +1,23 @@
-import { useContext, useState } from "react";
+import { useContext, useState, useEffect } from "react";
 import { SeatContext } from "../context/SeatContext";
 import SeatGrid from "../components/SeatGrid";
 import { useNavigate } from "react-router-dom";
-
+import { auth } from "../firebase";
+import { signOut } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 const Seats = () => {
   const { seats, lockSeat} = useContext(SeatContext);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const navigate = useNavigate();
+const [user, setUser] = useState(null);
 
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    setUser(currentUser);
+  });
+
+  return () => unsubscribe();
+}, []);
 const handleSelect = async (seatId) => {
   if (selectedSeats.includes(seatId)) return;
 
@@ -32,7 +42,25 @@ const handleSelect = async (seatId) => {
 
   return (
     <div style={{ padding: "20px" }}>
+       
+
       <h2>SeatIRL 🎟️</h2>
+      {user && (
+  <button
+    onClick={async () => {
+      await signOut(auth);
+      navigate("/login");
+    }}
+    style={{
+      marginBottom: "20px",
+      padding: "6px 12px",
+      cursor: "pointer",
+    }}
+  >
+    Logout
+  </button>
+)}
+      
 
       <SeatGrid
         seats={seats}
