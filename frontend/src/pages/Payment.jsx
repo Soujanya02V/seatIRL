@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import { SeatContext } from "../context/SeatContext";
 import { BookingContext } from "../context/BookingContext";
+import { auth } from "../firebase";
 const Payment = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
@@ -20,14 +21,27 @@ const Payment = () => {
     (sum, seat) => sum + seat.price,
     0
   );
+
+
 const handlePayment = async () => {
   try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      alert("User not logged in");
+      navigate("/login");
+      return;
+    }
+
     const res = await fetch(
       `${import.meta.env.VITE_BACKEND_URI}/api/bookings`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ selectedSeats }),
+        body: JSON.stringify({
+          selectedSeats,
+          userId: user.uid,
+        }),
       }
     );
 
@@ -44,7 +58,6 @@ const handlePayment = async () => {
     console.error("Payment failed", err);
   }
 };
-
 
 
   return (
