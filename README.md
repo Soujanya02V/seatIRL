@@ -14,6 +14,7 @@ SeatIRL is a full-stack web application designed for real-time seat booking. It 
 *   **Booking Confirmation:** A dedicated payment page summarizes the selection and allows users to confirm their booking.
 *   **Booking History:** Users can view a list of all their past and current bookings.
 *   **Cancellation & Refunds:** Users can cancel a confirmed booking, which updates the seat status back to 'available'.
+*   **preventing race conditions :** by seat locking and expiry lock methods
 
 ## Tech Stack
 
