@@ -36,11 +36,13 @@ router.post("/", async (req, res) => {
     const total = seats.reduce((sum, seat) => sum + seat.price, 0);
 
     // Mark seats as booked
-    await Seat.updateMany(
-      { seatId: { $in: selectedSeats } },
-      { status: "booked" }
-    );
-
+   await Seat.updateMany(
+{ seatId: { $in: selectedSeats } },
+{
+  status: "booked",
+  lockExpiresAt: null
+}
+);
     // Create booking
     const booking = await Booking.create({
       userId,

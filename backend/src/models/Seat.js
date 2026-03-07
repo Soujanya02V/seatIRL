@@ -24,6 +24,10 @@ const seatSchema = new mongoose.Schema(
       enum: ["available", "booked", "locked"],
       default: "available",
     },
+    lockExpiresAt: {
+  type: Date,
+  default: null,
+}
   },
   { timestamps: true }
 );

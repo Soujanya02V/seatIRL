@@ -29,8 +29,19 @@ router.patch("/lock", async (req, res) => {
       return res.status(400).json({ message: "Seat not available" });
     }
 
-    seat.status = "locked";
-    await seat.save();
+   if (seat.status === "locked" && seat.lockExpiresAt < new Date()) {
+  seat.status = "available";
+  seat.lockExpiresAt = null;
+}
+
+if (seat.status !== "available") {
+  return res.status(400).json({ message: "Seat not available" });
+}
+
+seat.status = "locked";
+seat.lockExpiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+await seat.save();
 
     res.json(seat);
   } catch (err) {

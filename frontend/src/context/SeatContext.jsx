@@ -5,21 +5,27 @@ export const SeatContext = createContext();
 const SeatProvider = ({ children }) => {
   const [seats, setSeats] = useState([]);
 
-  useEffect(() => {
-    const fetchSeats = async () => {
-      try {
-        const res = await fetch(
-          `${import.meta.env.VITE_BACKEND_URI}/api/seats`
-        );
-        const data = await res.json();
-        setSeats(data);
-      } catch (err) {
-        console.error("Failed to fetch seats", err);
-      }
-    };
+useEffect(() => {
+  const fetchSeats = async () => {
+    try {
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URI}/api/seats`
+      );
+      const data = await res.json();
+      setSeats(data);
+    } catch (err) {
+      console.error("Failed to fetch seats", err);
+    }
+  };
 
+  fetchSeats();
+
+  const interval = setInterval(() => {
     fetchSeats();
-  }, []);
+  }, 10000); // refresh every 5 seconds
+
+  return () => clearInterval(interval);
+}, []);
 
 
 const lockSeat = async (seatId) => {
