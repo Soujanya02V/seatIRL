@@ -7,6 +7,7 @@ import BookingProvider from "./context/BookingContext";
 import ThemeProvider from "./context/ThemeContext";
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Footer from "./components/Footer";
 
 function App() {
   return (
@@ -14,38 +15,43 @@ function App() {
       <SeatProvider>
         <BookingProvider>
           <BrowserRouter>
-            <Routes>
-              {/* PUBLIC ROUTE */}
-              <Route path="/login" element={<Login />} />
+            <div className="app-shell">
+              <main className="app-main">
+                <Routes>
+                  {/* PUBLIC ROUTE */}
+                  <Route path="/login" element={<Login />} />
 
-              {/* PROTECTED ROUTES */}
-              <Route
-                path="/"
-                element={
-                  <ProtectedRoute>
-                    <Seats />
-                  </ProtectedRoute>
-                }
-              />
+                  {/* PROTECTED ROUTES */}
+                  <Route
+                    path="/"
+                    element={
+                      <ProtectedRoute>
+                        <Seats />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route
-                path="/payment"
-                element={
-                  <ProtectedRoute>
-                    <Payment />
-                  </ProtectedRoute>
-                }
-              />
+                  <Route
+                    path="/payment"
+                    element={
+                      <ProtectedRoute>
+                        <Payment />
+                      </ProtectedRoute>
+                    }
+                  />
 
-              <Route
-                path="/bookings"
-                element={
-                  <ProtectedRoute>
-                    <MyBookings />
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
+                  <Route
+                    path="/bookings"
+                    element={
+                      <ProtectedRoute>
+                        <MyBookings />
+                      </ProtectedRoute>
+                    }
+                  />
+                </Routes>
+              </main>
+              <Footer />
+            </div>
           </BrowserRouter>
         </BookingProvider>
       </SeatProvider>
