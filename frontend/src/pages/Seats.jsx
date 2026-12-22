@@ -1,129 +1,200 @@
 import { useContext, useState, useEffect } from "react";
 import { SeatContext } from "../context/SeatContext";
 import SeatGrid from "../components/SeatGrid";
+import ThemeToggle from "../components/ThemeToggle";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { signOut } from "firebase/auth";
-import { onAuthStateChanged } from "firebase/auth";
+import { signOut, onAuthStateChanged } from "firebase/auth";
+
 const Seats = () => {
-  const { seats, lockSeat} = useContext(SeatContext);
+  const { seats, loading, error, fetchSeats, lockSeat, unlockSeat } =
+    useContext(SeatContext);
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [actionError, setActionError] = useState("");
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
-const [user, setUser] = useState(null);
 
-useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-    setUser(currentUser);
-  });
+  useEffect(() => {
+    fetchSeats(false);
+  }, [fetchSeats]);
 
-  return () => unsubscribe();
-}, []);
-const handleSelect = async (seatId) => {
-  if (selectedSeats.includes(seatId)) return;
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribe();
+  }, []);
 
-  const lockedSeat = await lockSeat(seatId);
+  const handleSelect = async (seatId) => {
+    setActionError("");
 
-  
-  if (lockedSeat) {
-    setSelectedSeats((prev) => [...prev, seatId]);
-  }
-};
+    if (selectedSeats.includes(seatId)) {
+      const unlocked = await unlockSeat(seatId);
+      if (unlocked) {
+        setSelectedSeats((prev) => prev.filter((id) => id !== seatId));
+      } else {
+        setActionError(`Could not release seat ${seatId}.`);
+      }
+      return;
+    }
 
-  const selectedSeatPrices = seats
-    .filter((seat) => selectedSeats.includes(seat.seatId))
-    .map((seat) => seat.price);
+    const lockedSeat = await lockSeat(seatId);
+    if (lockedSeat) {
+      setSelectedSeats((prev) => [...prev, seatId]);
+    } else {
+      setActionError(`Seat ${seatId} is no longer available.`);
+      fetchSeats(false);
+    }
+  };
 
+  const selectedSeatObjects = seats.filter((seat) =>
+    selectedSeats.includes(seat.seatId)
+  );
+  const selectedSeatPrices = selectedSeatObjects.map((seat) => seat.price);
   const total = selectedSeatPrices.reduce((sum, price) => sum + price, 0);
-
   const priceBreakdown =
-    selectedSeatPrices.length > 0
-      ? selectedSeatPrices.join(" + ")
-      : "0";
+    selectedSeatPrices.length > 0 ? selectedSeatPrices.join(" + ") : "0";
+
+  const availableCount = seats.filter((s) => s.status === "available").length;
+  const lockedCount = seats.filter((s) => s.status === "locked").length;
+  const bookedCount = seats.filter((s) => s.status === "booked").length;
+  const startingPrice =
+    seats.length > 0 ? Math.min(...seats.map((s) => s.price)) : 0;
 
   return (
-    <div style={{ padding: "20px" }}>
-       
+    <div className="page">
+      <header className="topbar">
+        <div>
+          <h1 className="brand">
+            Seat<span className="brand-accent">IRL</span>
+          </h1>
+          {user?.email && <div className="muted">{user.email}</div>}
+        </div>
+        <div className="topbar-actions">
+          <ThemeToggle />
+          <button className="btn" onClick={() => navigate("/bookings")}>
+            My Bookings
+          </button>
+          {user && (
+            <button
+              className="btn"
+              onClick={async () => {
+                await signOut(auth);
+                navigate("/login");
+              }}
+            >
+              Logout
+            </button>
+          )}
+        </div>
+      </header>
 
-      <h2>SeatIRL 🎟️</h2>
-      {user && (
-  <button
-    onClick={async () => {
-      await signOut(auth);
-      navigate("/login");
-    }}
-    style={{
-      marginBottom: "20px",
-      padding: "6px 12px",
-      cursor: "pointer",
-    }}
-  >
-    Logout
-  </button>
-)}
-      
+      <section className="hero-banner">
+        <div>
+          <div className="hero-badge">
+            <span className="pulse-dot" />
+            Live Booking Open
+          </div>
+          <h2 className="hero-title">
+            Grab the Best Seats Before They&apos;re Gone!
+          </h2>
+          <p className="hero-subtitle">
+            Real-time 2-minute seat holds, gold premium rows, and instant
+            checkout — pick your spot while it&apos;s still open.
+          </p>
+        </div>
 
-      <SeatGrid
-        seats={seats}
-        selectedSeats={selectedSeats}
-        onSelect={handleSelect}
-      />
+        <div className="hero-stats">
+          <div className="stat-pill">
+            <div className="stat-value stat-available">{availableCount}</div>
+            <div className="stat-label">Available</div>
+          </div>
+          <div className="stat-pill">
+            <div className="stat-value stat-warning">{lockedCount}</div>
+            <div className="stat-label">On Hold</div>
+          </div>
+          <div className="stat-pill">
+            <div className="stat-value stat-booked">{bookedCount}</div>
+            <div className="stat-label">Booked</div>
+          </div>
+          <div className="stat-pill">
+            <div className="stat-value stat-gold">
+              {startingPrice > 0 ? `₹${startingPrice}` : "—"}
+            </div>
+            <div className="stat-label">From</div>
+          </div>
+        </div>
+      </section>
 
-      <h3>Selected Seats: {selectedSeats.join(", ") || "None"}</h3>
+      {(error || actionError) && (
+        <div className="alert alert-error">
+          {error || actionError}
+          {error && (
+            <button
+              className="btn"
+              style={{ marginLeft: "12px", padding: "4px 10px" }}
+              onClick={() => fetchSeats(true)}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
 
-      <h3>
-        Price Breakdown: ₹{priceBreakdown}
-        {selectedSeatPrices.length > 0 && ` = ₹${total}`}
-      </h3>
+      <div className="card">
+        <h2 style={{ marginBottom: "6px" }}>Select Your Seats</h2>
+        <p className="muted" style={{ marginBottom: "20px" }}>
+          Click an available seat to hold it for 2 minutes. Click a selected
+          seat again to release it.
+        </p>
 
-      <button
-        disabled={selectedSeats.length === 0}
-        onClick={() =>
-          navigate("/payment", {
-            state: { selectedSeats },
-          })
-        }
-        style={{
-          marginTop: "20px",
-          padding: "10px 20px",
-          cursor: selectedSeats.length === 0 ? "not-allowed" : "pointer",
-        }}
-      >
-        Proceed to Payment
-      </button>
-      <button
-  onClick={() => navigate("/bookings")}
-  style={{
-    marginBottom: "20px",
-    padding: "8px 14px",
-    cursor: "pointer",
-  }}
->
-  📘 My Bookings
-</button>
+        {loading ? (
+          <p className="muted" style={{ textAlign: "center", padding: "40px 0" }}>
+            Loading seats...
+          </p>
+        ) : seats.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "40px 0" }}>
+            <p className="muted">No seats available in the database yet.</p>
+            <button className="btn" onClick={() => fetchSeats(true)}>
+              Refresh
+            </button>
+          </div>
+        ) : (
+          <SeatGrid
+            seats={seats}
+            selectedSeats={selectedSeats}
+            onSelect={handleSelect}
+          />
+        )}
+      </div>
 
-{/* <button
-  onClick={async () => {
-    await fetch(
-      `${import.meta.env.VITE_BACKEND_URI}/api/seats/reset`,
-      { method: "PATCH" }
-    );
-    await fetch(
-      `${import.meta.env.VITE_BACKEND_URI}/api/bookings/reset`,
-      { method: "DELETE" }
-    );
-    window.location.reload();
-  }}
-  style={{
-    marginLeft: "10px",
-    padding: "8px 14px",
-    backgroundColor: "#eee",
-    cursor: "pointer",
-  }}
->
-  🔄 Reset All (Dev)
-</button> */}
+      <div className="card summary-bar">
+        <div>
+          <div style={{ fontWeight: 600, marginBottom: "4px" }}>
+            Selected Seats:{" "}
+            {selectedSeats.length > 0 ? selectedSeats.join(", ") : "None"}
+          </div>
+          <div className="muted">
+            Price Breakdown: ₹{priceBreakdown}
+            {selectedSeatPrices.length > 0 && ` = ₹${total}`}
+          </div>
+          <div className="demo-note">
+            Note: Payment is just a demo — no real money will be charged.
+          </div>
+        </div>
 
-
+        <button
+          className="btn btn-primary"
+          disabled={selectedSeats.length === 0}
+          onClick={() =>
+            navigate("/payment", {
+              state: { selectedSeats },
+            })
+          }
+        >
+          Proceed to Payment {selectedSeats.length > 0 ? `(₹${total})` : ""}
+        </button>
+      </div>
     </div>
   );
 };

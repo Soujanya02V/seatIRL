@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import seatRoutes from "./routes/seatRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import Seat from "./models/Seat.js";
+import { generateTheatreSeats } from "./utils/seatLayout.js";
 
 dotenv.config();
 
@@ -22,10 +23,21 @@ app.use("/api/bookings", bookingRoutes);
 
 const PORT = process.env.PORT || 5000;
 
+const ensureDefaultSeats = async () => {
+  const existingCount = await Seat.countDocuments();
+  if (existingCount > 0) return;
+
+  const seats = generateTheatreSeats();
+  await Seat.insertMany(seats);
+  console.log(`Default ${seats.length} theatre seats seeded automatically`);
+};
+
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => {
+  .then(async () => {
     console.log("MongoDB connected");
+
+    await ensureDefaultSeats();
 
     // 🔹 Background job to unlock expired seats
     setInterval(async () => {

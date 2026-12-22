@@ -1,29 +1,34 @@
 const Seat = ({ seat, isSelected, onSelect }) => {
-  const isUnavailable = seat.status !== "available";
+  const isBooked = seat.status === "booked";
+  const isLockedByOther = seat.status === "locked" && !isSelected;
+  const isPremium = seat.price >= 300;
+  const isDisabled = isBooked || isLockedByOther;
 
-  let bgColor = "#2ecc71"; // available (green)
+  let seatClass = isPremium ? "seat-premium" : "seat-available";
+  if (isSelected) seatClass = "seat-selected";
+  else if (isBooked) seatClass = "seat-booked";
+  else if (isLockedByOther) seatClass = "seat-locked";
 
-  if (seat.status === "booked") bgColor = "#e74c3c"; // booked (red)
-  else if (seat.status === "locked") bgColor = "#f39c12"; // locked (orange)
-  else if (isSelected) bgColor = "#f1c40f"; // selected (yellow)
+  const statusLabel = isSelected
+    ? "Selected (click to deselect)"
+    : isBooked
+    ? "Booked"
+    : isLockedByOther
+    ? "On hold"
+    : isPremium
+    ? "Premium available"
+    : "Available";
 
   return (
     <button
-      disabled={isUnavailable}
+      type="button"
+      className={`seat-btn ${seatClass}`}
+      disabled={isDisabled}
       onClick={() => onSelect(seat.seatId)}
-      style={{
-        width: "40px",
-        height: "40px",
-        margin: "6px",
-        backgroundColor: bgColor,
-        border: "none",
-        borderRadius: "6px",
-        cursor: isUnavailable ? "not-allowed" : "pointer",
-        color: "#000",
-        fontWeight: "bold",
-      }}
+      title={`${seat.seatId} — ₹${seat.price} (${statusLabel})`}
+      aria-label={`Seat ${seat.seatId}, ₹${seat.price}, ${statusLabel}`}
     >
-      {seat.seatId}
+      {seat.number}
     </button>
   );
 };

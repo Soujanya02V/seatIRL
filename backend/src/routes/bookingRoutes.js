@@ -21,15 +21,22 @@ router.post("/", async (req, res) => {
     // Fetch seats
     const seats = await Seat.find({ seatId: { $in: selectedSeats } });
 
-    // Ensure all seats are locked
+    if (seats.length !== selectedSeats.length) {
+      return res.status(404).json({ message: "One or more seats not found" });
+    }
+
+    // Ensure all seats are locked and not expired
+    const now = new Date();
     const invalidSeat = seats.find(
-      (seat) => seat.status !== "locked"
+      (seat) =>
+        seat.status !== "locked" ||
+        (seat.lockExpiresAt && seat.lockExpiresAt < now)
     );
 
     if (invalidSeat) {
       return res
         .status(400)
-        .json({ message: "One or more seats are not locked" });
+        .json({ message: "One or more seats are no longer locked. Please reselect them." });
     }
 
     // Calculate total
@@ -92,7 +99,7 @@ router.patch("/:id/refund", async (req, res) => {
     // Unlock seats
     await Seat.updateMany(
       { seatId: { $in: seatIds } },
-      { status: "available" }
+      { status: "available", lockExpiresAt: null }
     );
 
     // Update booking status

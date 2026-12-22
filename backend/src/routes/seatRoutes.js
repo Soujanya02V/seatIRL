@@ -5,19 +5,22 @@ const router = express.Router();
 
 router.get("/", async (req, res) => {
   try {
-    const seats = await Seat.find().sort({ seatId: 1 });
+    const seats = await Seat.find().sort({ row: 1, number: 1 });
     res.json(seats);
   } catch (err) {
-    console.error("Fetch seats error:", err); 
+    console.error("Fetch seats error:", err);
     res.status(500).json({ message: "Failed to fetch seats" });
   }
 });
-
 
 // LOCK a seat
 router.patch("/lock", async (req, res) => {
   try {
     const { seatId } = req.body;
+
+    if (!seatId) {
+      return res.status(400).json({ message: "seatId is required" });
+    }
 
     const seat = await Seat.findOne({ seatId });
 
@@ -25,28 +28,58 @@ router.patch("/lock", async (req, res) => {
       return res.status(404).json({ message: "Seat not found" });
     }
 
+    if (
+      seat.status === "locked" &&
+      seat.lockExpiresAt &&
+      seat.lockExpiresAt < new Date()
+    ) {
+      seat.status = "available";
+      seat.lockExpiresAt = null;
+    }
+
     if (seat.status !== "available") {
       return res.status(400).json({ message: "Seat not available" });
     }
 
-   if (seat.status === "locked" && seat.lockExpiresAt < new Date()) {
-  seat.status = "available";
-  seat.lockExpiresAt = null;
-}
+    seat.status = "locked";
+    seat.lockExpiresAt = new Date(Date.now() + 2 * 60 * 1000);
 
-if (seat.status !== "available") {
-  return res.status(400).json({ message: "Seat not available" });
-}
-
-seat.status = "locked";
-seat.lockExpiresAt = new Date(Date.now() + 2 * 60 * 1000);
-
-await seat.save();
+    await seat.save();
 
     res.json(seat);
   } catch (err) {
     console.error("❌ Lock seat error:", err);
     res.status(500).json({ message: "Failed to lock seat" });
+  }
+});
+
+// UNLOCK a seat (when user deselects before payment)
+router.patch("/unlock", async (req, res) => {
+  try {
+    const { seatId } = req.body;
+
+    if (!seatId) {
+      return res.status(400).json({ message: "seatId is required" });
+    }
+
+    const seat = await Seat.findOne({ seatId });
+
+    if (!seat) {
+      return res.status(404).json({ message: "Seat not found" });
+    }
+
+    if (seat.status === "booked") {
+      return res.status(400).json({ message: "Seat is already booked" });
+    }
+
+    seat.status = "available";
+    seat.lockExpiresAt = null;
+    await seat.save();
+
+    res.json(seat);
+  } catch (err) {
+    console.error("❌ Unlock seat error:", err);
+    res.status(500).json({ message: "Failed to unlock seat" });
   }
 });
 // // RESET all seats to available

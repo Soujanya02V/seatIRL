@@ -1,94 +1,143 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "../firebase";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
+  onAuthStateChanged,
 } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-import { useEffect } from "react";
+import ThemeToggle from "../components/ThemeToggle";
+
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate(); // ✅ INSIDE component
-useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, (user) => {
-    if (user) {
-      navigate("/");
-    }
-  });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  return () => unsubscribe();
-}, []);
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        navigate("/", { replace: true });
+      }
+    });
+    return () => unsubscribe();
+  }, [navigate]);
+
   const handleSignup = async () => {
+    setError("");
+    setLoading(true);
     try {
-      const userCred = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      console.log("User:", userCred.user.uid);
+      await createUserWithEmailAndPassword(auth, email, password);
       navigate("/");
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
     try {
-      const userCred = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      console.log("User:", userCred.user.uid);
+      await signInWithEmailAndPassword(auth, email, password);
       navigate("/");
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
+    setError("");
+    setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      console.log("User:", result.user.uid);
+      await signInWithPopup(auth, provider);
       navigate("/");
     } catch (err) {
-      alert(err.message);
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Login 🔐</h2>
+    <div className="page-center">
+      <div className="floating-theme-toggle">
+        <ThemeToggle />
+      </div>
 
-      <input
-        type="email"
-        placeholder="Email"
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <br /><br />
+      <div className="card auth-card">
+        <h1 className="brand" style={{ marginBottom: "4px" }}>
+          Seat<span className="brand-accent">IRL</span>
+        </h1>
+        <p className="muted" style={{ marginBottom: "20px" }}>
+          Sign in or create an account to pick your seats.
+        </p>
 
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <br /><br />
+        {error && <div className="alert alert-error">{error}</div>}
 
-      <button onClick={handleLogin}>Login</button>
-      <button onClick={handleSignup} style={{ marginLeft: "10px" }}>
-        Signup
-      </button>
+        <form onSubmit={handleLogin}>
+          <input
+            className="input"
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+          <input
+            className="input"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <div className="btn-row" style={{ marginTop: "4px" }}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ flex: 1 }}
+              disabled={loading}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              className="btn"
+              style={{ flex: 1 }}
+              disabled={loading}
+              onClick={handleSignup}
+            >
+              Signup
+            </button>
+          </div>
+        </form>
 
-      <br /><br />
-
-      <button onClick={handleGoogleLogin}>
-        Sign in with Google
-      </button>
+        <div
+          style={{
+            marginTop: "14px",
+            paddingTop: "14px",
+            borderTop: "1px solid var(--border)",
+          }}
+        >
+          <button
+            type="button"
+            className="btn btn-full"
+            disabled={loading}
+            onClick={handleGoogleLogin}
+          >
+            Sign in with Google
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
