@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SeatIRL">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#101014" stroke="#34343F" stroke-width="2" />
+  <!-- Theatre seat backrest -->
+  <path
+    d="M17 18c0-3.3 2.7-6 6-6h18c3.3 0 6 2.7 6 6v17H17V18z"
+    fill="#E63946"
+  />
+  <!-- Backrest top highlight -->
+  <rect x="23" y="16" width="18" height="4" rx="2" fill="#D4AF37" />
+  <!-- Armrests -->
+  <rect x="11" y="28" width="6" height="17" rx="3" fill="#C92F3B" />
+  <rect x="47" y="28" width="6" height="17" rx="3" fill="#C92F3B" />
+  <!-- Seat cushion -->
+  <rect x="15" y="36" width="34" height="10" rx="4" fill="#E63946" />
+  <!-- Seat base -->
+  <rect x="19" y="46" width="26" height="5" rx="2.5" fill="#C92F3B" />
+</svg>
