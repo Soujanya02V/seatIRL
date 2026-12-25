@@ -6,17 +6,55 @@ import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
 import { signOut, onAuthStateChanged } from "firebase/auth";
 
+const formatCountdown = (ms) => {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+};
+
 const Seats = () => {
-  const { seats, loading, error, fetchSeats, lockSeat, unlockSeat } =
-    useContext(SeatContext);
+  const {
+    seats,
+    loading,
+    error,
+    theatreStatus,
+    fetchSeats,
+    lockSeat,
+    unlockSeat,
+  } = useContext(SeatContext);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [actionError, setActionError] = useState("");
   const [user, setUser] = useState(null);
+  const [countdownMs, setCountdownMs] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchSeats(false);
   }, [fetchSeats]);
+
+  useEffect(() => {
+    if (!theatreStatus.housefull || !theatreStatus.resetAt) {
+      setCountdownMs(null);
+      return;
+    }
+
+    const targetTime = new Date(theatreStatus.resetAt).getTime();
+    let triggeredRefresh = false;
+
+    const updateTimer = () => {
+      const remaining = targetTime - Date.now();
+      setCountdownMs(Math.max(0, remaining));
+      if (remaining <= 0 && !triggeredRefresh) {
+        triggeredRefresh = true;
+        fetchSeats(false);
+      }
+    };
+
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+    return () => clearInterval(timer);
+  }, [theatreStatus, fetchSeats]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -58,6 +96,7 @@ const Seats = () => {
   const availableCount = seats.filter((s) => s.status === "available").length;
   const lockedCount = seats.filter((s) => s.status === "locked").length;
   const bookedCount = seats.filter((s) => s.status === "booked").length;
+  const isHousefull = seats.length > 0 && bookedCount === seats.length;
   const startingPrice =
     seats.length > 0 ? Math.min(...seats.map((s) => s.price)) : 0;
 
@@ -125,6 +164,24 @@ const Seats = () => {
           </div>
         </div>
       </section>
+
+      {isHousefull && (
+        <div className="housefull-banner" role="status">
+          <div>
+            <div className="housefull-title">HOUSEFULL — Next Show Opening Soon!</div>
+            <p className="muted" style={{ margin: 0 }}>
+              All {seats.length} seats are currently booked. Past bookings stay
+              safe in history, and seats will reopen automatically.
+            </p>
+          </div>
+          <div className="housefull-timer">
+            <span className="subtle">Resets in</span>
+            <div className="housefull-clock">
+              {countdownMs !== null ? formatCountdown(countdownMs) : "--:--"}
+            </div>
+          </div>
+        </div>
+      )}
 
       {(error || actionError) && (
         <div className="alert alert-error">

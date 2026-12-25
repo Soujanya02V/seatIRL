@@ -1,10 +1,22 @@
 import express from "express";
 import Seat from "../models/Seat.js";
+import { checkAndAutoResetSeats } from "../utils/autoReset.js";
 
 const router = express.Router();
 
+router.get("/status", async (req, res) => {
+  try {
+    const status = await checkAndAutoResetSeats();
+    res.json(status);
+  } catch (err) {
+    console.error("Fetch theatre status error:", err);
+    res.status(500).json({ message: "Failed to fetch theatre status" });
+  }
+});
+
 router.get("/", async (req, res) => {
   try {
+    await checkAndAutoResetSeats();
     const seats = await Seat.find().sort({ row: 1, number: 1 });
     res.json(seats);
   } catch (err) {

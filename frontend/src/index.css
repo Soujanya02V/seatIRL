@@ -467,6 +467,45 @@ p {
   color: var(--error);
 }
 
+.housefull-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--gold-border);
+  border-left: 4px solid var(--accent-gold);
+}
+
+.housefull-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.housefull-timer {
+  text-align: center;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  min-width: 96px;
+}
+
+.housefull-clock {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-red);
+  line-height: 1.2;
+}
+
 .hero-banner {
   position: relative;
   overflow: hidden;

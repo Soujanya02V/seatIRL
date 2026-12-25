@@ -1,6 +1,7 @@
 import express from "express";
 import Seat from "../models/Seat.js";
 import Booking from "../models/Booking.js";
+import { checkAndAutoResetSeats } from "../utils/autoReset.js";
 
 const router = express.Router();
 
@@ -60,6 +61,9 @@ router.post("/", async (req, res) => {
       total,
     });
 
+    // Start Housefull auto-reset cooldown immediately if this filled the last seat
+    await checkAndAutoResetSeats();
+
     res.json(booking);
   } catch (err) {
     console.error("❌ Booking error:", err);
@@ -105,6 +109,9 @@ router.patch("/:id/refund", async (req, res) => {
     // Update booking status
     booking.status = "CANCELLED";
     await booking.save();
+
+    // Clear any pending Housefull reset since seats opened back up
+    await checkAndAutoResetSeats();
 
     res.json({ message: "Refund successful" });
   } catch (err) {

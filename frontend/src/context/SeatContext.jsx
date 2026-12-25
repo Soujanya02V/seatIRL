@@ -6,6 +6,10 @@ const SeatProvider = ({ children }) => {
   const [seats, setSeats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [theatreStatus, setTheatreStatus] = useState({
+    housefull: false,
+    resetAt: null,
+  });
 
   const fetchSeats = useCallback(async (showLoader = false) => {
     if (showLoader) setLoading(true);
@@ -15,8 +19,42 @@ const SeatProvider = ({ children }) => {
         throw new Error("Could not load seats from the server.");
       }
       const data = await res.json();
-      setSeats(Array.isArray(data) ? data : []);
+      const seatList = Array.isArray(data) ? data : [];
+      setSeats(seatList);
       setError("");
+
+      const allBooked =
+        seatList.length > 0 && seatList.every((seat) => seat.status === "booked");
+
+      if (allBooked) {
+        try {
+          const statusRes = await fetch(
+            `${import.meta.env.VITE_BACKEND_URI}/api/seats/status`
+          );
+          if (statusRes.ok) {
+            const statusData = await statusRes.json();
+            if (statusData.didReset) {
+              const freshRes = await fetch(
+                `${import.meta.env.VITE_BACKEND_URI}/api/seats`
+              );
+              if (freshRes.ok) {
+                const freshSeats = await freshRes.json();
+                setSeats(Array.isArray(freshSeats) ? freshSeats : []);
+              }
+              setTheatreStatus({ housefull: false, resetAt: null });
+            } else {
+              setTheatreStatus({
+                housefull: Boolean(statusData.housefull),
+                resetAt: statusData.resetAt || null,
+              });
+            }
+          }
+        } catch (statusErr) {
+          console.error("Failed to fetch theatre status", statusErr);
+        }
+      } else {
+        setTheatreStatus({ housefull: false, resetAt: null });
+      }
     } catch (err) {
       console.error("Failed to fetch seats", err);
       setError("Failed to load seats. Make sure the backend server is running.");
@@ -101,7 +139,16 @@ const SeatProvider = ({ children }) => {
 
   return (
     <SeatContext.Provider
-      value={{ seats, setSeats, loading, error, fetchSeats, lockSeat, unlockSeat }}
+      value={{
+        seats,
+        setSeats,
+        loading,
+        error,
+        theatreStatus,
+        fetchSeats,
+        lockSeat,
+        unlockSeat,
+      }}
     >
       {children}
     </SeatContext.Provider>

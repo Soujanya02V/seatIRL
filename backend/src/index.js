@@ -6,6 +6,7 @@ import seatRoutes from "./routes/seatRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
 import Seat from "./models/Seat.js";
 import { generateTheatreSeats } from "./utils/seatLayout.js";
+import { checkAndAutoResetSeats } from "./utils/autoReset.js";
 
 dotenv.config();
 
@@ -38,24 +39,14 @@ mongoose
     console.log("MongoDB connected");
 
     await ensureDefaultSeats();
+    await checkAndAutoResetSeats();
 
-    // 🔹 Background job to unlock expired seats
+    // Background job to unlock expired seats and auto-reset when Housefull
     setInterval(async () => {
       try {
-        await Seat.updateMany(
-          {
-            status: "locked",
-            lockExpiresAt: { $lt: new Date() }
-          },
-          {
-            status: "available",
-            lockExpiresAt: null
-          }
-        );
-
-        console.log("Expired seat locks released");
+        await checkAndAutoResetSeats();
       } catch (err) {
-        console.error("Seat unlock job error:", err);
+        console.error("Seat cleanup / auto-reset job error:", err);
       }
     }, 60000); // every 60 seconds
 
